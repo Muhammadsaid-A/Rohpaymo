@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="Rohpaymo.API/Rohpaymo.API.csproj" />
+  <Project Path="Rohpaymo.Core/Rohpaymo.Core.csproj" />
+  <Project Path="Rohpaymo.Infrastructure/Rohpaymo.Infrastructure.csproj" />
+  <Project Path="Rohpaymo.Mobile.Admin/Rohpaymo.Mobile.Admin.csproj" />
+  <Project Path="Rohpaymo.Mobile.Driver/Rohpaymo.Mobile.Driver.csproj" />
+  <Project Path="Rohpaymo.Shared/Rohpaymo.Shared.csproj" />
+  <Project Path="Rohpaymo.Tests/Rohpaymo.Tests.csproj" />
+  <Project Path="Rohpaymo.Web.Blazor/Rohpaymo.Web.Blazor.csproj" />
+</Solution>

@@ -1,0 +1,117 @@
+@page "/stop/{StopId:int}"
+@using Rohpaymo.Shared.Models
+@using Rohpaymo.Web.Blazor.Services
+@inject ApiClient Api
+@inject BlazorSignalRService SignalR
+@implements IAsyncDisposable
+
+<PageTitle>Роҳпаймо - Остановка</PageTitle>
+
+<div class="container">
+    @if (_stop == null)
+    {
+        <p><em>Загрузка...</em></p>
+    }
+    else
+    {
+        <h2>@_stop.Name</h2>
+        <p class="text-muted">@_stop.Address</p>
+
+        <!-- Маршруты через эту остановку -->
+        <h4>Маршруты</h4>
+        <div class="d-flex gap-2 mb-3">
+            @foreach (var route in _stop.Routes)
+            {
+                <span class="badge bg-primary fs-6">@route.Number - @route.Name</span>
+            }
+        </div>
+
+        <!-- Ближайшие транспорты -->
+        <h4>Ближайший транспорт</h4>
+        @if (_stop.NearbyVehicles.Any())
+        {
+            <div class="list-group">
+                @foreach (var vehicle in _stop.NearbyVehicles)
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Маршрут @vehicle.RouteNumber</strong>
+                                <br />
+                                <small class="text-muted">@vehicle.VehicleNumber</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-success fs-5">@vehicle.EstimatedMinutes мин</span>
+                                <br />
+                                <small>@vehicle.DistanceKm км</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Нет активных транспортов поблизости
+            </div>
+        }
+
+        <!-- Статус подключения -->
+        <div class="mt-3">
+            <small class="text-muted">Статус: @_connectionStatus</small>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int StopId { get; set; }
+
+    private StopDetailDto? _stop;
+    private string _connectionStatus = "Подключение...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _stop = await Api.GetStopAsync(StopId);
+
+        SignalR.OnLocationUpdated += OnLocationUpdated;
+        SignalR.OnStatusChanged += status =>
+        {
+            _connectionStatus = status;
+            InvokeAsync(StateHasChanged);
+        };
+
+        try
+        {
+            await SignalR.ConnectAsync();
+            await SignalR.SubscribeToStopAsync(StopId);
+
+            if (_stop?.Routes != null)
+            {
+                foreach (var route in _stop.Routes)
+                    await SignalR.SubscribeToRouteAsync(route.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            _connectionStatus = $"Ошибка: {ex.Message}";
+        }
+    }
+
+    private async void OnLocationUpdated(VehicleLocationDto location)
+    {
+        // Обновляем данные при новом расположении транспорта
+        _stop = await Api.GetStopAsync(StopId);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_stop?.Routes != null)
+        {
+            foreach (var route in _stop.Routes)
+                await SignalR.UnsubscribeFromRouteAsync(route.Id);
+        }
+        await SignalR.UnsubscribeFromStopAsync(StopId);
+    }
+}

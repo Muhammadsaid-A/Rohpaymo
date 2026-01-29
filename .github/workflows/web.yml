@@ -1,0 +1,36 @@
+name: Blazor WebAssembly Build & Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Rohpaymo.Web.Blazor/**'
+      - 'Rohpaymo.Shared/**'
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Rohpaymo.Web.Blazor/Rohpaymo.Web.Blazor.csproj
+
+      - name: Build
+        run: dotnet build Rohpaymo.Web.Blazor/Rohpaymo.Web.Blazor.csproj -c Release --no-restore
+
+      - name: Publish
+        run: dotnet publish Rohpaymo.Web.Blazor/Rohpaymo.Web.Blazor.csproj -c Release -o publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blazor-app
+          path: publish/wwwroot

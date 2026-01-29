@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Rohpaymo.Mobile.Driver.Views.DriverMainPage"
+             Title="Роҳпаймо - Водитель">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="15">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="5">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Статус:" FontAttributes="Bold" />
+                <Label Text="{Binding StatusText}" />
+                <Label Text="{Binding ConnectionStatus}" TextColor="Gray" FontSize="12" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Скорость:" FontAttributes="Bold" />
+                <Label Text="{Binding SpeedText}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Координаты:" FontAttributes="Bold" FontSize="12" />
+                <Label Text="{Binding Latitude, StringFormat='{0:F6}'}" FontSize="12" />
+                <Label Text="{Binding Longitude, StringFormat='{0:F6}'}" FontSize="12" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Основная область -->
+        <Frame Grid.Row="1" Margin="0,15" Padding="15" CornerRadius="10" BackgroundColor="#F5F5F5">
+            <VerticalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label Text="{Binding Status}"
+                       FontSize="18"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+
+                <Label Text="Номер машины:" FontAttributes="Bold" />
+                <Entry Placeholder="ID транспорта"
+                       Text="{Binding VehicleId}"
+                       Keyboard="Numeric"
+                       IsEnabled="{Binding IsTracking, Converter={StaticResource InvertBoolConverter}}" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- Кнопки -->
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
+            <Button Text="Начать смену"
+                    Command="{Binding StartShiftCommand}"
+                    BackgroundColor="Green"
+                    TextColor="White"
+                    FontSize="18"
+                    HeightRequest="55"
+                    CornerRadius="10"
+                    IsVisible="{Binding IsTracking, Converter={StaticResource InvertBoolConverter}}" />
+
+            <Button Text="Завершить смену"
+                    Command="{Binding EndShiftCommand}"
+                    BackgroundColor="Red"
+                    TextColor="White"
+                    FontSize="18"
+                    HeightRequest="55"
+                    CornerRadius="10"
+                    IsVisible="{Binding IsTracking}" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

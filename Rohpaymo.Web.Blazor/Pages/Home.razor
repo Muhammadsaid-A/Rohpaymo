@@ -1,0 +1,64 @@
+@page "/"
+@using Rohpaymo.Shared.Models
+@using Rohpaymo.Web.Blazor.Services
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Роҳпаймо - Общественный транспорт</PageTitle>
+
+<div class="container">
+    <h1>Роҳпаймо</h1>
+    <p class="subtitle">Отслеживание общественного транспорта в реальном времени</p>
+
+    <h3>Маршруты</h3>
+
+    @if (_routes == null)
+    {
+        <p><em>Загрузка маршрутов...</em></p>
+    }
+    else if (!_routes.Any())
+    {
+        <p>Маршруты не найдены</p>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var route in _routes)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card route-card" @onclick="() => GoToRoute(route.Id)" style="cursor:pointer">
+                        <div class="card-body">
+                            <h4 class="card-title">
+                                <span class="badge bg-primary">@route.Number</span>
+                                @route.Name
+                            </h4>
+                            <p class="card-text text-muted">@route.Description</p>
+                            <small>@route.StopCount остановок</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private IEnumerable<RouteDto>? _routes;
+
+    private void GoToRoute(int routeId)
+    {
+        Navigation.NavigateTo($"/route/{routeId}");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _routes = await Api.GetRoutesAsync();
+        }
+        catch
+        {
+            _routes = Enumerable.Empty<RouteDto>();
+        }
+    }
+}

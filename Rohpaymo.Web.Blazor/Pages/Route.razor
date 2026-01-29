@@ -1,0 +1,74 @@
+@page "/route/{RouteId:int}"
+@using Rohpaymo.Shared.Models
+@using Rohpaymo.Web.Blazor.Services
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Роҳпаймо - Маршрут</PageTitle>
+
+<div class="container">
+    @if (_route == null)
+    {
+        <p><em>Загрузка...</em></p>
+    }
+    else
+    {
+        <h2>
+            <span class="badge bg-primary">@_route.Number</span>
+            @_route.Name
+        </h2>
+        <p class="text-muted">@_route.Description</p>
+
+        <!-- Активные транспорты -->
+        <h4>Активные транспорты (@_route.ActiveVehicles.Count)</h4>
+        @if (_route.ActiveVehicles.Any())
+        {
+            <div class="row mb-3">
+                @foreach (var vehicle in _route.ActiveVehicles)
+                {
+                    <div class="col-md-4 mb-2">
+                        <div class="card">
+                            <div class="card-body">
+                                <strong>@vehicle.VehicleNumber</strong>
+                                <br />
+                                <small>@vehicle.Speed?.ToString("F0") км/ч</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">Нет активных транспортов</div>
+        }
+
+        <!-- Остановки -->
+        <h4>Остановки</h4>
+        <div class="list-group">
+            @foreach (var stop in _route.Stops)
+            {
+                <a class="list-group-item list-group-item-action" href="/stop/@stop.Id">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="badge bg-secondary me-2">@stop.Order</span>
+                            @stop.Name
+                        </div>
+                        <small class="text-muted">@stop.Address</small>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int RouteId { get; set; }
+
+    private RouteDetailDto? _route;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _route = await Api.GetRouteAsync(RouteId);
+    }
+}

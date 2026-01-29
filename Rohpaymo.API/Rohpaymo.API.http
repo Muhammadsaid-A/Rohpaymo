@@ -1,0 +1,6 @@
+@Rohpaymo.API_HostAddress = http://localhost:5266
+
+GET {{Rohpaymo.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
